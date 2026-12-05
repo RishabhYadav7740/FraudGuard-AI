@@ -1,0 +1,334 @@
+{
+  "info": {
+    "name": "FraudGuard local API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {pm.expect(pm.response.json().status).to.eql('ok')});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Feature contract",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/model/features"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {pm.expect(pm.response.json().fields).to.include('amount')});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Model metrics",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/model/metrics"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {pm.expect(pm.response.json().test.confusion).to.have.lengthOf(2)});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Predict",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/predict",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"step\":1,\"type\":\"TRANSFER\",\"amount\":1000,\"oldbalanceOrg\":1000,\"oldbalanceDest\":500}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Response contract', () => {const row = pm.response.json(); pm.expect(row.score).to.be.within(0,1); pm.expect(row.explanation).not.to.be.empty; pm.collectionVariables.set('id', row.id)});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject missing input",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/predict",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "pm.test('Response contract', () => {pm.expect(pm.response.json().detail).not.to.be.empty});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject negative amount",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/predict",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"step\":1,\"type\":\"TRANSFER\",\"amount\":-1,\"oldbalanceOrg\":1,\"oldbalanceDest\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "pm.test('Response contract', () => {pm.expect(pm.response.json().detail).not.to.be.empty});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stored transaction",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/transactions/{{id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {pm.expect(String(pm.response.json().id)).to.eql(String(pm.collectionVariables.get('id')))});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/transactions?limit=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {pm.expect(pm.response.json().rows).to.have.lengthOf(1)});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/analytics"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {pm.expect(pm.response.json().total).to.be.greaterThan(0)});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Simulation",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/simulate"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Response contract', () => {pm.expect(pm.response.json().source).to.eql('simulation')});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alerts",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/alerts"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {pm.expect(pm.response.json().rows).to.be.an('array')});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing alert",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/alerts/2147483647",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"resolved\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('Response contract', () => {pm.expect(pm.response.json().detail).to.eql('Alert not found')});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sample CSV",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/samples/transactions.csv"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {pm.expect(pm.response.text()).to.include('oldbalanceOrg')});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Batch CSV",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/predict/batch",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "data/samples/sample_transactions.csv"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Response contract', () => {pm.expect(pm.response.json().rows).to.have.lengthOf(30)});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

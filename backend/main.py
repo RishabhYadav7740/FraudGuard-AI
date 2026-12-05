@@ -1,0 +1,38 @@
+from contextlib import asynccontextmanager
+import logging
+import pandas as pd
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from ml.predict import Predictor
+from ml.preprocessing import ROOT
+from .config import DATABASE_URL, ORIGINS
+from .database import session_factory
+from .models import Base
+from .routes import alerts, analytics, model_info, prediction, simulation, transactions
+
+def create_app(database_url=DATABASE_URL):
+    @asynccontextmanager
+    async def lifespan(app):
+        app.state.predictor = Predictor()
+        app.state.simulation = pd.read_csv(ROOT / 'data/samples/simulation.csv').to_dict('records')
+        engine, app.state.sessions = session_factory(database_url)
+        try:
+            Base.metadata.create_all(engine)
+            logging.getLogger('uvicorn.error').info('Loaded model %s', app.state.predictor.version)
+            yield
+        finally:
+            engine.dispose()
+
+    app = FastAPI(title='FraudGuard AI', version='1.0.0', lifespan=lifespan)
+    app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=['GET','POST','PATCH'], allow_headers=['Content-Type'])
+    for module in (prediction, transactions, analytics, alerts, model_info, simulation):
+        app.include_router(module.router)
+
+    @app.get('/health')
+    def health():
+        return {'status': 'ok', 'version': app.state.predictor.version}
+
+    return app
+
+app = create_app()
+

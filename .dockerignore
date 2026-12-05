@@ -1,0 +1,13 @@
+.git
+.venv
+.cache
+.env
+**/.env.local
+**/__pycache__
+**/node_modules
+**/dist
+data/raw
+data/processed
+database/*.sqlite*
+logs
+
