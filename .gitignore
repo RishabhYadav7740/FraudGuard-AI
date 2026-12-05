@@ -1,0 +1,16 @@
+.venv/
+.cache/
+node_modules/
+dist/
+.env
+.env.local
+__pycache__/
+.pytest_cache/
+data/raw/*
+data/processed/*
+data/samples/*
+models/*.pkl
+*.sqlite*
+logs/*.log
+.ipynb_checkpoints/
+logs/services.*

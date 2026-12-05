@@ -1,0 +1,40 @@
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+from .feature_engineering import FIELDS, engineer
+
+ROOT = Path(__file__).resolve().parents[1]
+SEED = 42
+TARGET = 'isFraud'
+NUMERIC = engineer(pd.DataFrame({field: [1] for field in FIELDS})).columns.drop('type').tolist()
+
+def make_pipeline(estimator):
+    numeric = Pipeline([('missing', SimpleImputer(strategy='median')), ('scale', StandardScaler())])
+    categorical = Pipeline([('missing', SimpleImputer(strategy='most_frequent')),
+                            ('encode', OneHotEncoder(handle_unknown='ignore', sparse_output=False))])
+    preprocess = ColumnTransformer([('numeric', numeric, NUMERIC), ('category', categorical, ['type'])],
+                                   verbose_feature_names_out=False)
+    return Pipeline([('engineer', FunctionTransformer(engineer)), ('preprocess', preprocess), ('model', estimator)])
+
+def sample_data():
+    rng = np.random.default_rng(SEED)
+    batches = []
+    total = fraud = 0
+    for chunk in pd.read_csv(ROOT / 'data/raw/fraud.csv', chunksize=200_000):
+        total += len(chunk)
+        fraud += int(chunk[TARGET].sum())
+        batches.append(chunk.loc[rng.random(len(chunk)) < .10])
+    sample = pd.concat(batches, ignore_index=True).drop_duplicates().sort_values('step', kind='stable')
+    sample.to_csv(ROOT / 'data/processed/sample.csv', index=False)
+    return sample, {'raw_rows': total, 'raw_fraud': fraud, 'rows': len(sample), 'fraud': int(sample[TARGET].sum())}
+
+def splits(sample):
+    quantiles = sample.step.quantile([.70, .85], interpolation='nearest').astype(int)
+    first, second = quantiles.tolist()
+    return (sample[sample.step < first], sample[sample.step.between(first, second-1)],
+            sample[sample.step >= second])
+
