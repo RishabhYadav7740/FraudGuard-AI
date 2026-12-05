@@ -16,7 +16,7 @@ with sync_playwright() as playwright:
     browser = playwright.chromium.launch(channel='chrome', headless=False, chromium_sandbox=True)
     page = browser.new_page(viewport={'width':1440,'height':1000}, accept_downloads=True)
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.on('console', lambda message: errors.append(message.text) if message.type == 'error' else None)
+    page.on('console', lambda message: errors.append((message.text, message.location)) if message.type == 'error' else None)
     for attempt in range(10):
         try:
             page.goto(base)
@@ -99,6 +99,7 @@ with sync_playwright() as playwright:
     assert not errors, errors
     browser.close()
 print('Verified 8 pages, single and batch scoring, CSV downloads, transaction filters, alert updates, simulation stop, mobile navigation and browser console.')
+
 
 
 

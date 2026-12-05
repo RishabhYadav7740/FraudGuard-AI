@@ -24,9 +24,10 @@ The 10% seeded Bernoulli sample scans every row in file order. It kept 635,359 r
 | Dataset | Labeled volume | Interpretability and computation | Access and relevance |
 | --- | ---: | --- | --- |
 | [PaySim](https://www.kaggle.com/datasets/ealaxi/paysim1) | 6,362,620 with 8,213 frauds | Transaction types and balances support the UI. Chunked reading and sampling keep RAM bounded. | Synthetic mobile money. Public anonymous download succeeded. CC BY-SA 4.0. |
-| [ULB](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) | 284,807 with 492 frauds | Compact, mostly anonymous PCA columns. Amount and elapsed time can be explained directly. | Real European card data over two days. Kaggle distribution and publisher terms apply. |
+| [ULB](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) | 284,807 with 492 frauds | Compact, mostly anonymous PCA columns. Amount and elapsed time can be explained directly. | Real European card data over two days. Kaggle metadata lists Open Database and Database Contents licenses. |
 | [IEEE-CIS](https://www.kaggle.com/competitions/ieee-fraud-detection/data) | 590,540 training rows with about 20.7K frauds | Wide and partially anonymized transaction/identity tables require more RAM and a less intuitive entry form. | Real e-commerce benchmark. Competition access and use rules apply. |
-| [BankSim](https://www.kaggle.com/datasets/ealaxi/banksim1) | 594,643 with 7,200 frauds | Manageable. Interpretable categories, demographics and amounts, with no opening balance fields. | Synthetic bank payments. Consult Kaggle terms before redistribution. |
+| [BankSim](https://www.kaggle.com/datasets/ealaxi/banksim1) | 594,643 with 7,200 frauds | Manageable. Interpretable categories, demographics and amounts, with no opening balance fields. | Synthetic bank payments. CC BY-NC-SA 4.0 per Kaggle dataset metadata. |
 
 The high holdout scores reflect separable simulator behavior. In particular, the relationship between amounts and opening balances may expose the synthetic fraud generator’s tendency to drain a balance. Closing balances, label fields, IDs and the built-in fraud flag are excluded from scoring.
+
 
