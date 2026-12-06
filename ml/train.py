@@ -13,10 +13,10 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import average_precision_score
 from xgboost import XGBClassifier
-from .evaluate import choose_threshold, curves, summarize
+from .evaluate import band_counts, choose_review_threshold, choose_threshold, curves, summarize
 from .explain import Explanation
 from .feature_engineering import FIELDS, LABELS, TYPES
-from .preprocessing import ROOT, SEED, TARGET, make_pipeline, sample_data, splits
+from .preprocessing import ROOT, SEED, TARGET, fresh_holdout, make_pipeline, sample_data, splits
 
 def save_json(name, content):
     (ROOT / 'models' / name).write_text(json.dumps(content, indent=2, allow_nan=False), encoding='utf-8')
@@ -55,12 +55,19 @@ def fit(name, estimators, train, valid):
     threshold = choose_threshold(valid[TARGET], scores)
     result = summarize(valid[TARGET], scores, threshold)
     print(name, strategy, cv, threshold, result['recall'], flush=True)
+    distinct_scores = len(np.unique(np.round(scores, 4)))
     return model, threshold, {'strategy': strategy, 'cv_ap': cv, 'metrics': result,
+                              'distinct_scores': distinct_scores,
                               'trials': [{'strategy': s, 'cv_ap': ap} for ap, s, _ in candidates]}
 
 def main():
     sample, dataset = sample_data()
-    train, valid, test = splits(sample)
+    train, valid, previous_test = splits(sample)
+    test = fresh_holdout(int(previous_test.step.min()))
+    # Full-row duplicates cannot be carried from the earlier sampled data.
+    test = test.merge(sample.drop_duplicates(), how='left', indicator=True)
+    test = test.loc[test.pop('_merge').eq('left_only')].copy()
+    dataset['evaluation_protocol'] = 'Fresh holdout from a disjoint row sample in hours after validation.'
     ratio = float((train[TARGET] == 0).sum() / train[TARGET].sum())
     models = {
         'Logistic Regression': [('weighted', lambda: LogisticRegression(C=.3, class_weight='balanced')),
@@ -73,7 +80,13 @@ def main():
                     ('undersampled', lambda: XGBClassifier(n_estimators=180, max_depth=6, learning_rate=.1, n_jobs=2, random_state=SEED))],
     }
     fitted = {name: fit(name, choices, train, valid) for name, choices in models.items()}
-    selected = max(fitted, key=lambda name: (fitted[name][2]['metrics']['recall'], fitted[name][2]['metrics']['average_precision']))
+    def validation_rank(name):
+        result = fitted[name][2]
+        metrics = result['metrics']
+        return (metrics['recall'], -metrics['false_positive_rate'], metrics['average_precision'],
+                result['distinct_scores'])
+
+    selected = max(fitted, key=validation_rank)
     comparison = []
     all_curves = {}
     for name, (model, threshold, validation) in fitted.items():
@@ -88,8 +101,27 @@ def main():
     background = train[FIELDS].sample(24, random_state=SEED)
     explanation = Explanation(model, background)
     importance = explanation.global_importance(test[FIELDS].sample(32, random_state=SEED))
-    example_pool = pd.concat([test[test[TARGET] == 1].sample(min(100, int(test[TARGET].sum())), random_state=SEED),
-                             test[test[TARGET] == 0].sample(400, random_state=SEED)]).sample(frac=1, random_state=SEED)
+    val_scores = model.predict_proba(valid[FIELDS])[:, 1]
+    medium = choose_review_threshold(valid[TARGET], val_scores, threshold)
+    eval_scores = model.predict_proba(test[FIELDS])[:, 1]
+    policy = {
+        'medium_starts': medium, 'high_starts': threshold,
+        'validation_fpr_limit': .01, 'validation_review_budget': .02,
+        'validation_bands': band_counts(val_scores, medium, threshold),
+        'holdout_bands': band_counts(eval_scores, medium, threshold),
+        'holdout_fraud_by_band': band_counts(eval_scores[test[TARGET].to_numpy() == 1], medium, threshold),
+    }
+    eligible = test[test.amount > 0]
+    example_pool = pd.concat([eligible[eligible[TARGET] == 1].sample(min(100, int(eligible[TARGET].sum())), random_state=SEED),
+                             eligible[eligible[TARGET] == 0].sample(400, random_state=SEED)])
+    review_rows = valid.loc[(valid.amount > 0) & (val_scores >= medium) & (val_scores < threshold)]
+    if not review_rows.empty:
+        review_rows = review_rows.sample(min(75, len(review_rows)), random_state=SEED)
+    example_pool = pd.concat([example_pool, review_rows]).sample(frac=1, random_state=SEED)
+    example_scores = model.predict_proba(example_pool[FIELDS])[:, 1]
+    masks = {'low': example_scores < medium, 'medium': (example_scores >= medium) & (example_scores < threshold),
+             'high': example_scores >= threshold}
+    risk_examples = {key: example_pool.loc[mask, FIELDS].iloc[0].to_dict() for key, mask in masks.items() if mask.any()}
     examples = example_pool.groupby(TARGET)[FIELDS].first().reset_index().to_dict('records')
     example_pool[FIELDS].to_csv(ROOT / 'data/samples/simulation.csv', index=False)
     example_pool[FIELDS].head(30).to_csv(ROOT / 'data/samples/sample_transactions.csv', index=False)
@@ -99,10 +131,10 @@ def main():
     trained = datetime.now(timezone.utc)
     version = trained.strftime('%Y%m%d-%H%M%S')
     save_json('features.json', {'fields': FIELDS, 'types': TYPES, 'labels': LABELS,
-                               'background': background.to_dict('records'), 'examples': examples})
-    save_json('threshold.json', {'threshold': threshold, 'medium_starts': threshold / 2, 'validation_fpr_limit': .01})
+                               'background': background.to_dict('records'), 'examples': examples, 'risk_examples': risk_examples})
+    save_json('threshold.json', {'threshold': threshold, **policy})
     save_json('metrics.json', {'algorithm': selected, 'version': version, 'trained_at': trained.isoformat(),
-                              'threshold': threshold, 'dataset': dataset, 'test': entry['test'],
+                              'threshold': threshold, 'risk_policy': policy, 'dataset': dataset, 'test': entry['test'],
                               'comparison': comparison, 'curves': all_curves, 'importance': importance})
     joblib.dump(model, ROOT / 'models/fraud_pipeline.pkl', compress=3)
     checked = joblib.load(ROOT / 'models/fraud_pipeline.pkl')
@@ -133,13 +165,15 @@ def main():
     plt.close(fig)
     report = f"""# PaySim model evaluation
 
-Selected {selected}. Model version {version}. Score threshold {threshold:.6f}.
+Selected {selected}. Model version {version}. Medium starts at {100 * medium:.6g} and high starts at {100 * threshold:.6g} on the 0–100 scale.
 
-The chronological validation set selected the model and cutoff. The cutoff maximizes recall with a validation false-positive rate of at most 1%. The cap is an operating choice for this portfolio demo. Scores are uncalibrated and are displayed as model risk scores.
+The chronological validation set selected the model and cutoffs. Candidates rank by validation recall, fewer false positives, average precision, and then the number of distinct scores to two decimal places on the 0–100 scale. An intervention budget allows up to 1% of validation legitimate transactions to trigger alerts. The medium cutoff extends the combined review queue to at most 2% of validation legitimate transactions, subject to score ties. Only the high band opens an alert. The score is an uncalibrated model output.
 
-The holdout contains {len(test):,} records and {int(test[TARGET].sum()):,} labeled frauds.
+Validation risk-band counts: {policy['validation_bands']}. Fresh holdout risk-band counts: {policy['holdout_bands']}. Labeled frauds in those holdout bands: {policy['holdout_fraud_by_band']}.
 
-{pd.DataFrame(columns).to_csv(index=False)}
+The fresh holdout contains {len(test):,} records and {int(test[TARGET].sum()):,} labeled frauds. These later-hour rows come from a different decile of the original seeded row draws, and exact duplicates from the original sampled data were excluded.
+
+{pd.DataFrame(columns).to_csv(index=False, lineterminator='\n')}
 
 Selected test confusion matrix (rows actual, columns predicted): {entry['test']['confusion']}.
 False negatives represent benchmark fraud cases the model missed. False positives represent legitimate transactions that would need review.
@@ -148,9 +182,8 @@ Each model received two candidate configurations evaluated in two expanding-wind
 
 SHAP uses a small training background and explains the positive-class score. Correlated features may share attribution. Synthetic labels, the simulator's single-month horizon and class-conditional behavior limit generalization.
 """
-    (ROOT / 'reports/evaluation_report.md').write_text(report, encoding='utf-8')
+    (ROOT / 'reports/evaluation_report.md').write_text(report, encoding='utf-8', newline='\n')
     print(json.dumps({'selected': selected, 'test': entry['test'], 'dataset': dataset}), flush=True)
 
 if __name__ == '__main__':
     main()
-

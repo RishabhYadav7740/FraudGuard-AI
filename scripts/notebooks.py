@@ -60,12 +60,14 @@ print(f'{(data.amount > outer).sum():,} amounts exceed the upper Tukey fence of 
 print('Zero opening balances by label:')
 display(data.assign(zero_balance=data.oldbalanceOrg.eq(0)).groupby('isFraud').zero_balance.mean())""")],
 '02_preprocessing':[('md','Pre-transaction features\n\nExclude generated fraud flags, account IDs and closing balances. Partition full hours chronologically. Fit encoders and any resampling within training folds.'),
-('code',"""import pandas as pd
-from ml.preprocessing import splits
+('code',"""import json
+from pathlib import Path
+import pandas as pd
 from ml.feature_engineering import engineer
 sample=pd.read_csv('data/processed/sample.csv')
-for name, rows in zip(('train','validation','test'),splits(sample)):
-    print(name,len(rows),rows.step.min(),rows.step.max(),rows.isFraud.mean())
+partitions=json.loads(Path('models/metrics.json').read_text())['dataset']['splits']
+display(pd.DataFrame(partitions))
+print('The fresh test window uses different source rows from the original sample.')
 display(engineer(sample.head()))""")],
 '03_model_training':[('md','Training and model selection\n\nRun the reproducible training entry point with python -m ml.train. This notebook reads the saved expanding-window trials and validation results for review.'),
 ('code',"""import json
@@ -98,4 +100,3 @@ for name, items in notebooks.items():
         NotebookClient(book, timeout=240, kernel_name='fraudguard', resources={'metadata':{'path':str(ROOT)}}).execute()
         n.write(book,out)
         print('Executed',out.name,flush=True)
-

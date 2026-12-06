@@ -16,3 +16,17 @@ def test_model_round_trip_unseen_category_and_saved_results():
     assert sum(map(sum,confusion)) == predictor.metrics['dataset']['splits'][-1]['rows']
     assert 0 < predictor.threshold <= 1
 
+
+
+def test_review_policy_and_examples_match_model():
+    predictor = Predictor()
+    policy = predictor.metrics['risk_policy']
+    assert 0 < policy['medium_starts'] < policy['high_starts'] <= 1
+    assert policy['validation_bands']['medium'] > 0
+    examples = predictor.features['risk_examples']
+    assert set(examples) == {'low', 'medium', 'high'}
+    actual = predictor.score(list(examples.values()))
+    assert all(predictor.risk(score) == expected for expected, score in zip(examples, actual, strict=True))
+    for band, record in examples.items():
+        contributions = predictor.explainer.local(record)
+        assert all(np.isfinite(row['contribution']) for row in contributions)

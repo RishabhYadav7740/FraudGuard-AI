@@ -18,7 +18,17 @@ The laptop's Windows application control blocks Vite's native Rollup module. Sta
 
 PaySim supplies 6,362,620 labeled synthetic transactions. Training uses a deterministic 10% sample with 635,359 rows and 803 label-positive cases. Full elapsed hours define chronological partitions. Opening balances, transaction amount and type, and cyclical time are available at scoring. Account IDs, closing balances and the simulator’s built-in alert are dropped.
 
-Logistic regression, a decision tree, random forest and XGBoost were compared using expanding-window folds, class weighting or training-only undersampling, and a validation cutoff targeting at most 1% false positives. The selected decision tree scored 97.95% recall, 100% precision and 98.97% F1. The holdout had 383 true positives, 8 false negatives, zero false positives and 96,538 true negatives. ROC AUC and average precision both rounded to 1.000. These scores describe the PaySim holdout. Synthetic fraud can closely follow simulator balance rules, so performance on real payments remains unevaluated.
+Logistic regression, a decision tree, random forest and XGBoost were compared using expanding-window folds, class weighting or training-only undersampling. The weighted Random Forest and Decision Tree tied on validation recall, false alarms and average precision. The forest won the final tie-break with 641 distinct validation scores at hundredth-point resolution, compared with four for the single tree.
+
+On 97,763 previously unused later-hour rows, the forest flagged **406 of 408** labeled fraud cases and **zero** legitimate cases. Holdout alert recall was **99.51%**, precision was **100%**, and F1 was **99.75%**. The two remaining frauds fell in the medium review band. PaySim is synthetic, and real payment performance remains unevaluated.
+
+| Score on the 0–100 scale | Action |
+| --- | --- |
+| Below approximately 6.454 | Low risk. Routine monitoring. |
+| Approximately 6.454 up to 74.826 | Medium risk. Optional manual review. |
+| At least approximately 74.826 | High risk. The system creates an alert. |
+
+The unrounded cutoffs drive decisions. Scores are uncalibrated ranking signals. The single prediction page includes labeled PaySim examples for all three risk bands, and the published demo starts with examples from each band.
 
 See [dataset provenance](data/DATASET.md), [evaluation report](reports/evaluation_report.md), [the complete architecture and ER diagrams](reports/architecture.md) and [API contract](reports/api.md).
 

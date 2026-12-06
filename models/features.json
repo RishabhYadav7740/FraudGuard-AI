@@ -197,19 +197,42 @@
   "examples": [
     {
       "isFraud": 0,
-      "step": 379,
+      "step": 548,
       "type": "PAYMENT",
-      "amount": 17976.88,
+      "amount": 2200.94,
       "oldbalanceOrg": 0.0,
       "oldbalanceDest": 0.0
     },
     {
       "isFraud": 1,
-      "step": 730,
-      "type": "TRANSFER",
-      "amount": 403.56,
-      "oldbalanceOrg": 403.56,
-      "oldbalanceDest": 0.0
+      "step": 387,
+      "type": "CASH_OUT",
+      "amount": 20920.39,
+      "oldbalanceOrg": 20920.39,
+      "oldbalanceDest": 359472.94
     }
-  ]
+  ],
+  "risk_examples": {
+    "low": {
+      "step": 548,
+      "type": "PAYMENT",
+      "amount": 2200.94,
+      "oldbalanceOrg": 0.0,
+      "oldbalanceDest": 0.0
+    },
+    "medium": {
+      "step": 357,
+      "type": "TRANSFER",
+      "amount": 136420.24,
+      "oldbalanceOrg": 201990.0,
+      "oldbalanceDest": 0.0
+    },
+    "high": {
+      "step": 387,
+      "type": "CASH_OUT",
+      "amount": 20920.39,
+      "oldbalanceOrg": 20920.39,
+      "oldbalanceDest": 359472.94
+    }
+  }
 }

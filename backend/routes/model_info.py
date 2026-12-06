@@ -11,9 +11,10 @@ def metrics(request: Request):
 
 @router.get('/model/features')
 def features(request: Request):
-    return {key: value for key, value in request.app.state.predictor.features.items() if key != 'background'}
+    predictor = request.app.state.predictor
+    public_features = {key: value for key, value in predictor.features.items() if key != 'background'}
+    return {**public_features, 'risk_policy': predictor.metrics.get('risk_policy'), 'model_version': predictor.version}
 
 @router.get('/samples/transactions.csv')
 def sample_csv():
     return FileResponse(ROOT / 'data/samples/sample_transactions.csv', filename='sample_transactions.csv')
-

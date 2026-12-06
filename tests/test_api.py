@@ -46,6 +46,7 @@ def test_public_demo_seeds_history_once(tmp_path):
         analytics = client.get('/api/analytics').json()
         assert all(row['amount'] > 0 for row in app.state.simulation)
         assert analytics['total'] == 18
+        assert analytics['risks'] == {'low': 10, 'medium': 4, 'high': 4}
         assert analytics['flagged'] == analytics['pending'] == 4
         assert len(analytics['daily']) >= 5
 
@@ -61,3 +62,18 @@ def test_public_demo_seeds_history_once(tmp_path):
 
     with TestClient(app) as client:
         assert client.get('/api/analytics').json()['total'] == 19
+
+
+def test_public_examples_exercise_distinct_review_actions(tmp_path):
+    app = create_app(f"sqlite:///{(tmp_path / 'risk-examples.sqlite').as_posix()}", url_prefix='/api')
+    with TestClient(app) as client:
+        schema = client.get('/api/model/features').json()
+        assert schema['risk_policy']['medium_starts'] < schema['risk_policy']['high_starts']
+        for band, example in schema['risk_examples'].items():
+            res = client.post('/api/predict', json=example)
+            assert res.status_code == 201
+            row = res.json()
+            assert row['risk'] == band and row['flagged'] == (band == 'high')
+            assert row['model_version'] == schema['model_version']
+        assert client.get('/api/analytics').json()['risks'] == {'low': 1, 'medium': 1, 'high': 1}
+        assert client.get('/api/alerts').json()['total'] == 1

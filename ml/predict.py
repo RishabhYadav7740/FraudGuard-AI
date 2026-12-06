@@ -10,6 +10,7 @@ class Predictor:
         self.metrics = json.loads((directory / 'metrics.json').read_text())
         self.features = json.loads((directory / 'features.json').read_text())
         self.threshold = self.metrics['threshold']
+        self.medium_starts = self.metrics.get('risk_policy', {}).get('medium_starts', self.threshold / 2)
         self.version = self.metrics['version']
         self.explainer = Explanation(self.pipeline, pd.DataFrame(self.features['background']))
 
@@ -17,5 +18,4 @@ class Predictor:
         return self.pipeline.predict_proba(pd.DataFrame(records))[:, 1]
 
     def risk(self, score):
-        return 'high' if score >= self.threshold else 'medium' if score >= self.threshold / 2 else 'low'
-
+        return 'high' if score >= self.threshold else 'medium' if score >= self.medium_starts else 'low'

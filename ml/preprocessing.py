@@ -38,3 +38,13 @@ def splits(sample):
     return (sample[sample.step < first], sample[sample.step.between(first, second-1)],
             sample[sample.step >= second])
 
+
+
+def fresh_holdout(first_hour):
+    """Use the next decile of the original row draws in the held-out period."""
+    rng = np.random.default_rng(SEED)
+    batches = []
+    for chunk in pd.read_csv(ROOT / 'data/raw/fraud.csv', chunksize=200_000):
+        draws = rng.random(len(chunk))
+        batches.append(chunk.loc[(draws >= .10) & (draws < .20) & (chunk.step >= first_hour)])
+    return pd.concat(batches, ignore_index=True).drop_duplicates().sort_values('step', kind='stable')

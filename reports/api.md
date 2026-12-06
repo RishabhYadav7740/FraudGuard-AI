@@ -18,3 +18,5 @@ Swagger at /docs publishes machine-readable field and query constraints.
 
 Unsupported input returns 422, missing IDs return 404, and CSV sizes above 2 MiB return 413. Browser access defaults to local Vite origins. Each simulation request explicitly generates one transaction.
 
+
+The model features response also exposes the active model version, tier cutoffs, and curated synthetic examples by risk band. Scores remain in the normalized 0–1 range in API responses. High predictions create alerts. Existing records retain their original model version and score.

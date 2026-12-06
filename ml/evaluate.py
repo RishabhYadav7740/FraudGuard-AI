@@ -32,3 +32,19 @@ def curves(y, scores):
         return [{'x': float(x[i]), 'y': float(y[i])} for i in indices]
     return {'roc': points(fpr, tpr), 'pr': points(recall, precision)}
 
+
+
+def choose_review_threshold(y, scores, alert_threshold, workload_limit=.02):
+    """Choose the highest-coverage cutoff within the validation review budget."""
+    fpr, _, thresholds = metrics.roc_curve(y, scores, drop_intermediate=False)
+    candidates = np.flatnonzero((fpr <= workload_limit) & (thresholds < alert_threshold))
+    if not len(candidates):
+        return float(np.nextafter(alert_threshold, 0.0))
+    chosen = max(candidates, key=lambda i: (fpr[i], -thresholds[i]))
+    return float(thresholds[chosen])
+
+
+def band_counts(scores, medium_starts, high_starts):
+    high = int(np.sum(scores >= high_starts))
+    low = int(np.sum(scores < medium_starts))
+    return {'low': low, 'medium': len(scores) - low - high, 'high': high}

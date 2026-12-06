@@ -10,7 +10,7 @@ Project root is D:\FraudGuard-AI. The Windows Desktop redirects through OneDrive
 | 4. EDA | Executed 01_eda.ipynb and generated the working sample's distribution and correlation plots. |
 | 5. Preprocessing | Added shared pre-transaction features and whole-hour partitions, with imbalance handling inside training windows. |
 | 6. Training | Ran python -m ml.train. Compared two configurations per algorithm for logistic regression, decision tree, random forest and XGBoost. |
-| 7. Evaluation | Selected the decision tree based on validation. On 96,929 holdout rows it identified 383 of 391 fraud labels, with zero false positives. |
+| 7. Evaluation | Selected the weighted Random Forest using validation performance and score granularity. It identified 406 of 408 fraud labels on 97,763 fresh later-hour rows, with zero false positives. The remaining two frauds entered the medium review band. |
 | 8. Artifacts | Generated Joblib, threshold, metrics, feature contract, model comparison and evaluation report. Independently reloaded the pipeline and compared scores. |
 | 9. Explainability | Implemented global and per-transaction SHAP attributions. Executed 05_explainable_ai.ipynb. |
 | 10. API | FastAPI routes and Swagger implemented. |
@@ -28,5 +28,3 @@ Project root is D:\FraudGuard-AI. The Windows Desktop redirects through OneDrive
 | 22. Final runtime | Browser dashboard at http://127.0.0.1:5173/dashboard. Uvicorn used 8001 after detecting 8000 already in use. |
 
 Run logs and figures are inside the project. Data, large artifacts, environment, node_modules, secrets and SQLite state are excluded from Git. The results apply to the PaySim simulator.
-
-

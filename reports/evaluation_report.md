@@ -1,19 +1,21 @@
 # PaySim model evaluation
 
-Selected Decision Tree. Model version 20261205-162438. Score threshold 0.999926.
+Selected Random Forest. Model version 20261206-140245. Medium starts at 6.45375 and high starts at 74.8264 on the 0–100 scale.
 
-The chronological validation set selected the model and cutoff. The cutoff maximizes recall with a validation false-positive rate of at most 1%. The cap is an operating choice for this portfolio demo. Scores are uncalibrated and are displayed as model risk scores.
+The chronological validation set selected the model and cutoffs. Candidates rank by validation recall, fewer false positives, average precision, and then the number of distinct scores to two decimal places on the 0–100 scale. An intervention budget allows up to 1% of validation legitimate transactions to trigger alerts. The medium cutoff extends the combined review queue to at most 2% of validation legitimate transactions, subject to score ties. Only the high band opens an alert. The score is an uncalibrated model output.
 
-The holdout contains 96,929 records and 391 labeled frauds.
+Validation risk-band counts: {'low': 93575, 'medium': 1909, 'high': 52}. Fresh holdout risk-band counts: {'low': 95204, 'medium': 2153, 'high': 406}. Labeled frauds in those holdout bands: {'low': 0, 'medium': 2, 'high': 406}.
 
-algorithm,threshold,milliseconds_per_row,accuracy,precision,recall,f1,roc_auc,average_precision,specificity,false_positive_rate
-Logistic Regression,0.8570555057857662,0.0005877425744592866,0.9877023388253258,0.20486366985998525,0.710997442455243,0.3180778032036613,0.9797477414907155,0.4699189434357588,0.9888230541341233,0.011176945865876649
-Decision Tree,0.9999260512128217,0.000584346274035659,0.9999174653612438,1.0,0.979539641943734,0.9896640826873385,1.0,1.0,1.0,0.0
-Random Forest,0.748263984892006,0.0015891570117102293,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0
-XGBoost,0.3866484761238098,0.0013009512116423164,0.9997008119345088,0.9414634146341463,0.9872122762148338,0.9637952559300874,0.9998846246305405,0.9934876050388839,0.9997513932337525,0.00024860676624748805
+The fresh holdout contains 97,763 records and 408 labeled frauds. These later-hour rows come from a different decile of the original seeded row draws, and exact duplicates from the original sampled data were excluded.
+
+algorithm,threshold,milliseconds_per_row,accuracy,precision,recall,f1,roc_auc,average_precision,specificity,false_positive_rate
+Logistic Regression,0.8570555057857662,0.0007170105256462718,0.9883186890745987,0.22652757078986588,0.7450980392156863,0.3474285714285714,0.9811604185611381,0.5589714716321449,0.9893379898310307,0.010662010168969236
+Decision Tree,0.9999260512128217,0.0006911377514631186,0.999887482994589,0.9974937343358395,0.9754901960784313,0.9863692688971499,0.999999647540183,0.9998909313650395,0.9999897283139028,1.0271686097272868e-05
+Random Forest,0.748263984892006,0.0020006229349952558,0.9999795423626525,1.0,0.9950980392156863,0.9975429975429976,1.0,1.0,1.0,0.0
+XGBoost,0.3866484761238098,0.0016647719483147243,0.9997954236265254,0.9575471698113207,0.9950980392156863,0.9759615384615384,0.9999908863961589,0.9978197489921535,0.9998151096502491,0.0001848903497509116
 
 
-Selected test confusion matrix (rows actual, columns predicted): [[96538, 0], [8, 383]].
+Selected test confusion matrix (rows actual, columns predicted): [[97355, 0], [2, 406]].
 False negatives represent benchmark fraud cases the model missed. False positives represent legitimate transactions that would need review.
 
 Each model received two candidate configurations evaluated in two expanding-window folds. The trials combine imbalance strategy and hyperparameter changes, so their differences cannot isolate the effect of weighting.

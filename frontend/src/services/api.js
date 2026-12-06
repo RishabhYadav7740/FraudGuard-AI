@@ -4,6 +4,12 @@ import {useCallback, useEffect, useState} from 'react'
 export const api = axios.create({baseURL: import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000', timeout: 120000})
 export const number = value => new Intl.NumberFormat('en', {maximumFractionDigits: 2}).format(value)
 export const percent = value => number(value * 100) + '%'
+export const riskPoints = value => {
+  const points = value * 100
+  return points > 0 && points < 0.1
+    ? new Intl.NumberFormat('en', {maximumSignificantDigits: 3}).format(points)
+    : new Intl.NumberFormat('en', {maximumFractionDigits: 3}).format(points)
+}
 export const time = value => new Date(value).toLocaleString()
 
 export function errorText(error) {

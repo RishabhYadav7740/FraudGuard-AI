@@ -16,9 +16,12 @@ def seed_demo(session, predictor, pool):
         return
 
     scores = predictor.score(pool)
-    routine = [record for record, score in zip(pool, scores, strict=True) if score < predictor.threshold]
-    flagged = [record for record, score in zip(pool, scores, strict=True) if score >= predictor.threshold]
-    examples = routine[:14]
+    by_band = {'low': [], 'medium': [], 'high': []}
+    for record, score in zip(pool, scores, strict=True):
+        by_band[predictor.risk(score)].append(record)
+    review = by_band['medium'][:4]
+    examples = by_band['low'][:14 - len(review)] + review
+    flagged = by_band['high']
     for position, record in enumerate(flagged[:4], start=1):
         examples.insert(4 * position - 1, record)
 

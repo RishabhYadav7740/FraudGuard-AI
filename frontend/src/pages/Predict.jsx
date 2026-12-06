@@ -19,5 +19,5 @@ export default function Predict() {
   }
   return <><div className="page-title"><h1>Single transaction prediction</h1><p>Score a mobile money transaction using balances before processing.</p></div>
   <ErrorMessage message={schema.error || failure}/>{schema.loading && <LoadingSpinner/>}
-  {schema.data && <div className="grid two"><PredictionForm schema={schema.data} onSubmit={submit} busy={busy}/><PredictionResult row={row}/></div>}</>
+  {schema.data && <div className="grid two"><PredictionForm schema={schema.data} onSubmit={submit} busy={busy}/><PredictionResult row={row} policy={row?.model_version === schema.data.model_version ? schema.data.risk_policy : null}/></div>}</>
 }

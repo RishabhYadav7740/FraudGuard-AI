@@ -29,7 +29,7 @@ with sync_playwright() as playwright:
     page.screenshot(path=screens/'overview.png',full_page=True)
 
     page.get_by_role('link',name='Single prediction').click()
-    page.get_by_role('button',name='Sample fraud',exact=True).click()
+    page.get_by_role('button',name='Sample high risk',exact=True).click()
     page.get_by_role('button',name='Analyse transaction').click()
     expect(page.get_by_role('heading',name='SHAP contributions')).to_be_visible(timeout=60000)
     page.screenshot(path=screens/'predict.png',full_page=True)
