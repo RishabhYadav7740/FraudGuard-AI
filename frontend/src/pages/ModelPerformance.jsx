@@ -1,5 +1,5 @@
 import React from 'react'
-import {number,percent,riskPoints,time,useData} from '../services/api'
+import {number,percent,riskPoints,useData} from '../services/api'
 import StatCard from '../components/StatCard'
 import RiskBands from '../components/RiskBands'
 import ConfusionMatrix from '../components/ConfusionMatrix'
@@ -11,7 +11,7 @@ export default function ModelPerformance() {
   const {data,loading,error}=useData('/model/metrics')
   return <><div className="page-title"><h1>Model performance</h1><p>Historical evaluation on a chronological PaySim holdout.</p></div>
   <ErrorMessage message={error}/>{loading && <LoadingSpinner/>}
-  {data && <><section className="panel spread"><div><h2>{data.algorithm}</h2><p>Version {data.version} · Trained {time(data.trained_at)}</p></div><strong>Alert cutoff {riskPoints(data.threshold)} / 100</strong></section>
+  {data && <><section className="panel spread"><div><h2>{data.algorithm}</h2><p>Version {data.version}</p></div><strong>Alert cutoff {riskPoints(data.threshold)} / 100</strong></section>
   {data.risk_policy && <section className="panel">
     <h2>Risk bands and review policy</h2>
     <RiskBands policy={data.risk_policy}/>
