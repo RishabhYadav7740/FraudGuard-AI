@@ -9,16 +9,10 @@
       "functions": {
         "app.py": {
           "maxDuration": 120,
-          "includeFiles": "{models/**,data/samples/sample_transactions.csv,data/samples/simulation.csv}",
+          "includeFiles": "{models/**,data/samples/sample_transactions.csv,data/samples/simulation.csv,public/**}",
           "excludeFiles": "{.cache/**,.venv/**,data/raw/**,data/processed/**,database/**,frontend/**,logs/**,notebooks/**,reports/**,scripts/**,tests/**}"
         }
-      },
-      "rewrites": [
-        {
-          "source": "/(dashboard|predict|batch|transactions|alerts|model|live)",
-          "destination": "/index.html"
-        }
-      ]
+      }
     }
   },
   "rewrites": [
