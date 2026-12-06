@@ -67,6 +67,8 @@ Five notebooks executed. Five local Pytest tests passed. The live Postman collec
 
 ## Vercel demo
 
+[Open the live demo](https://fraudguard-ai-alpha.vercel.app/dashboard)
+
 Import the repository root as a FastAPI project. Root vercel.json builds the React frontend into public/ and serves the Python API at /api on the same origin. /api/health reports the deployed model version. The versioned model and two small attributed PaySim samples enable scoring without retrieving the training dataset during a deploy.
 
 The public demo accepts synthetic examples only. Its default database is disposable SQLite in the function's temporary filesystem. Instances can restart or scale independently, so demo records and alert changes may reset. A separate PostgreSQL database can be configured with DATABASE_URL as a Vercel server-only environment variable.
