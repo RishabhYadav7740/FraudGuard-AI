@@ -8,11 +8,12 @@ from backend.main import create_app
 from ml.preprocessing import ROOT
 
 # Each serverless instance gets its own disposable database unless Postgres is set.
-database_url = os.getenv('DATABASE_URL') or 'sqlite:////tmp/fraudguard-demo.sqlite'
+configured_database = os.getenv('DATABASE_URL')
+database_url = configured_database or 'sqlite:////tmp/fraudguard-demo.sqlite'
 if database_url.startswith(('postgresql://', 'postgres://')):
     database_url = 'postgresql+psycopg://' + database_url.split('://', 1)[1]
 
-app = create_app(database_url, url_prefix='/api')
+app = create_app(database_url, url_prefix='/api', seed_public_demo=not configured_database)
 public = ROOT / 'public'
 
 app.mount('/assets', StaticFiles(directory=public / 'assets', check_dir=False), name='assets')

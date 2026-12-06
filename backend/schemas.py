@@ -23,6 +23,7 @@ class Filters(BaseModel):
     end: date | None = None
     type: TXType | None = None
     risk: Risk | None = None
+    source: Literal['manual', 'batch', 'simulation'] | None = None
     search: str | None = Field(default=None, max_length=30)
     offset: int = Field(default=0, ge=0)
     limit: int = Field(default=25, ge=1, le=250)
@@ -51,4 +52,3 @@ class TransactionResult(BaseModel):
     model_version: str
     inputs: TransactionInput
     explanation: list[Contribution]
-

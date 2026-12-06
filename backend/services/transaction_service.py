@@ -27,6 +27,8 @@ def selection(filters):
         query = query.where(Transaction.type == filters.type)
     if filters.risk:
         query = query.where(Prediction.risk == filters.risk)
+    if filters.source:
+        query = query.where(Transaction.source == filters.source)
     if filters.search:
         term = filters.search.strip()
         if term.isascii() and term.isdecimal() and int(term) <= 2_147_483_647:
@@ -34,4 +36,3 @@ def selection(filters):
         elif term:
             query = query.where(Transaction.type.contains(term.upper(), autoescape=True))
     return query
-

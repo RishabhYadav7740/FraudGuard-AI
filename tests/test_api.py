@@ -38,3 +38,26 @@ def test_integrated_api(tmp_path):
         assert restarted.get('/analytics').json()['total']==4
         assert restarted.get('/alerts',params={'status':'under review'}).json()['total']==1
 
+
+def test_public_demo_seeds_history_once(tmp_path):
+    url = f"sqlite:///{(tmp_path / 'hosted-demo.sqlite').as_posix()}"
+    app = create_app(database_url=url, url_prefix='/api', seed_public_demo=True)
+    with TestClient(app) as client:
+        analytics = client.get('/api/analytics').json()
+        assert all(row['amount'] > 0 for row in app.state.simulation)
+        assert analytics['total'] == 18
+        assert analytics['flagged'] == analytics['pending'] == 4
+        assert len(analytics['daily']) >= 5
+
+        history = client.get('/api/transactions', params={'source': 'simulation'}).json()
+        assert history['total'] == 18
+        assert all(row['source'] == 'simulation' and row['explanation'] for row in history['rows'])
+        assert client.get('/api/transactions', params={'source': 'manual'}).json()['total'] == 0
+
+        simulation = client.post('/api/simulate')
+        assert simulation.status_code == 201
+        assert simulation.json()['source'] == 'simulation'
+        assert client.get('/api/analytics').json()['total'] == 19
+
+    with TestClient(app) as client:
+        assert client.get('/api/analytics').json()['total'] == 19

@@ -1,4 +1,5 @@
 import React,{useState} from 'react'
+import {Link} from 'react-router-dom'
 import {Activity, Bell, CircleCheck, Coins, Flag, Gauge, Percent, Wallet} from 'lucide-react'
 import {exportTransactions,errorText,number,percent,useData} from '../services/api'
 import Filters from '../components/Filters'
@@ -15,7 +16,7 @@ export default function Dashboard() {
   const [failure,setFailure] = useState('')
   const {data,loading,error,refresh,updated}=useData('/analytics',Object.fromEntries(Object.entries(filters).filter(([,value])=>value)))
   const cards=data ? [['Analysed',number(data.total),Activity],['Predicted legitimate',number(data.legitimate),CircleCheck],['Flagged',number(data.flagged),Flag],['Flagged rate',percent(data.flagged_rate),Percent],['Transaction value',number(data.value),Wallet],['Flagged value',number(data.flagged_value),Coins],['Pending alerts',number(data.pending),Bell],['Average risk score',number(data.average_score*100)+' / 100',Gauge]] : []
-  return <><div className="page-title"><h1>Transaction analytics</h1><p>Stored transaction activity and predicted risk. Values are in PaySim units.</p></div>
+  return <><div className="page-title spread"><div><h1>Transaction analytics</h1><p>Stored transaction activity and predicted risk. Values are in PaySim units.</p></div><Link className="button primary" to="/live"><Activity size={16}/> Open live simulation</Link></div>
     <Filters value={filters} change={setFilters} refresh={refresh} exportRows={async()=>{try{setFailure('');await exportTransactions(Object.fromEntries(Object.entries(filters).filter(([,value])=>value)))}catch(error){setFailure(errorText(error))}}}/>
     <ErrorMessage message={error || failure}/>{loading && <LoadingSpinner/>}
     {data && <><div className="last-updated">Updated {updated?.toLocaleTimeString()}</div>
