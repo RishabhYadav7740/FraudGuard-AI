@@ -14,3 +14,10 @@ models/*.pkl
 logs/*.log
 .ipynb_checkpoints/
 logs/services.*
+
+# Versioned model and a small, attributed synthetic demo pool for remote scoring.
+!models/fraud_pipeline.pkl
+!data/samples/sample_transactions.csv
+!data/samples/simulation.csv
+/.vercel/
+/public/

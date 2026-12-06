@@ -2,7 +2,7 @@
 
 Original publication by Edgar López-Rojas through Kaggle. [PaySim dataset](https://www.kaggle.com/datasets/ealaxi/paysim1)
 
-The Kaggle dataset metadata reports CC BY-SA 4.0. Preserve attribution and comply with ShareAlike if distributing adapted dataset material. The project keeps raw data, working samples and derived transaction examples outside Git. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+The Kaggle dataset metadata reports CC BY-SA 4.0. Preserve attribution and comply with ShareAlike if distributing adapted dataset material. Raw data and the training working sample stay outside Git. The small projected simulation and sample CSVs are derived from PaySim and distributed under CC BY-SA 4.0 with attribution. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
 The unmodified CSV contains 6,362,620 transactions and 11 fields. There are 8,213 labeled frauds (0.1291%). The simulator draws on aggregate patterns from a real mobile money service and injects fraudulent behaviors. It uses undisclosed currency units and roughly a month of elapsed time. The file SHA-256 is `16910f90577b0d981bf8ff289714510bb89bc71bff7d3f220f024e287e4eea6b`.
 
@@ -29,5 +29,3 @@ The 10% seeded Bernoulli sample scans every row in file order. It kept 635,359 r
 | [BankSim](https://www.kaggle.com/datasets/ealaxi/banksim1) | 594,643 with 7,200 frauds | Manageable. Interpretable categories, demographics and amounts, with no opening balance fields. | Synthetic bank payments. CC BY-NC-SA 4.0 per Kaggle dataset metadata. |
 
 The high holdout scores reflect separable simulator behavior. In particular, the relationship between amounts and opening balances may expose the synthetic fraud generator’s tendency to drain a balance. Closing balances, label fields, IDs and the built-in fraud flag are excluded from scoring.
-
-

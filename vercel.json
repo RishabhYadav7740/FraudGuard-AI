@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
+  "buildCommand": "npm --prefix frontend ci --no-audit --no-fund && VITE_API_URL=/api VITE_PUBLIC_DEMO=1 npm --prefix frontend run build -- --outDir ../public --emptyOutDir",
+  "functions": {
+    "app.py": {
+      "maxDuration": 120,
+      "includeFiles": "{models/**,data/samples/sample_transactions.csv,data/samples/simulation.csv}",
+      "excludeFiles": "{.cache/**,.venv/**,data/raw/**,data/processed/**,database/**,frontend/**,logs/**,notebooks/**,reports/**,scripts/**,tests/**}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(dashboard|predict|batch|transactions|alerts|model|live)",
+      "destination": "/index.html"
+    }
+  ]
+}

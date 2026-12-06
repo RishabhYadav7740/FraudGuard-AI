@@ -21,6 +21,7 @@ export default function App() {
   return <div className="shell"><Sidebar open={open} close={() => setOpen(false)}/>
     {open && <button className="scrim" aria-label="Close navigation" onClick={() => setOpen(false)}/>}
     <div className="workspace"><Navbar toggle={() => setOpen(!open)} dark={dark} theme={() => setDark(!dark)}/>
+            {import.meta.env.VITE_PUBLIC_DEMO === '1' && <div className="demo-notice" role="status">Public demo. Use synthetic transactions only. Demo records may reset. <a href="https://www.kaggle.com/datasets/ealaxi/paysim1">PaySim dataset</a> (CC BY-SA 4.0).</div>}
       <main id="main"><Routes>
         <Route path="/" element={<Home/>}/><Route path="/dashboard" element={<Dashboard/>}/><Route path="/predict" element={<Predict/>}/>
         <Route path="/batch" element={<BatchPredict/>}/><Route path="/transactions" element={<Transactions/>}/><Route path="/alerts" element={<Alerts/>}/>

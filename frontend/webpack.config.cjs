@@ -14,10 +14,10 @@ module.exports = {
   ]},
   plugins: [
     new HtmlWebpackPlugin({template:'./index.webpack.html', favicon:'./public/favicon.svg'}),
-    new webpack.DefinePlugin({'import.meta.env.VITE_API_URL': JSON.stringify(process.env.VITE_API_URL || '')}),
+    new webpack.DefinePlugin({
+      'import.meta.env.VITE_API_URL': JSON.stringify(process.env.VITE_API_URL || ''),
+      'import.meta.env.VITE_PUBLIC_DEMO': JSON.stringify(process.env.VITE_PUBLIC_DEMO || ''),
+    }),
   ],
   devServer: {host:'127.0.0.1', port:Number(process.env.FRAUDGUARD_FRONTEND_PORT || 5173), historyApiFallback:true},
 }
-
-
-

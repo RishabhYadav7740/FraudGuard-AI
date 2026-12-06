@@ -10,7 +10,7 @@ from .database import session_factory
 from .models import Base
 from .routes import alerts, analytics, model_info, prediction, simulation, transactions
 
-def create_app(database_url=DATABASE_URL):
+def create_app(database_url=DATABASE_URL, *, url_prefix=""):
     @asynccontextmanager
     async def lifespan(app):
         app.state.predictor = Predictor()
@@ -23,16 +23,19 @@ def create_app(database_url=DATABASE_URL):
         finally:
             engine.dispose()
 
-    app = FastAPI(title='FraudGuard AI', version='1.0.0', lifespan=lifespan)
+    app = FastAPI(
+        title='FraudGuard AI', version='1.0.0', lifespan=lifespan,
+        docs_url=f'{url_prefix}/docs', redoc_url=f'{url_prefix}/redoc',
+        openapi_url=f'{url_prefix}/openapi.json',
+    )
     app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=['GET','POST','PATCH'], allow_headers=['Content-Type'])
     for module in (prediction, transactions, analytics, alerts, model_info, simulation):
-        app.include_router(module.router)
+        app.include_router(module.router, prefix=url_prefix)
 
-    @app.get('/health')
+    @app.get(f'{url_prefix}/health')
     def health():
         return {'status': 'ok', 'version': app.state.predictor.version}
 
     return app
 
 app = create_app()
-

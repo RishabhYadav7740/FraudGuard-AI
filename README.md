@@ -64,3 +64,9 @@ The system lacks real-world model validation, authentication and authorization f
 Five notebooks executed. Five local Pytest tests passed. The live Postman collection ran 14 requests with 28 passing assertions. Native Playwright verified eight pages, single and CSV scoring, downloads, transaction filtering, alert updates, simulation stop, mobile navigation and browser console output.
 
 [Desktop analytics](reports/screenshots/dashboard.png) · [Mobile analytics](reports/screenshots/dashboard-mobile.png) · [Prediction and explanation](reports/screenshots/predict.png) · [Model evaluation](reports/screenshots/model.png)
+
+## Vercel demo
+
+Import the repository root as a FastAPI project. Root vercel.json builds the React frontend into public/ and serves the Python API at /api on the same origin. /api/health reports the deployed model version. The versioned model and two small attributed PaySim samples enable scoring without retrieving the training dataset during a deploy.
+
+The public demo accepts synthetic examples only. Its default database is disposable SQLite in the function's temporary filesystem. Instances can restart or scale independently, so demo records and alert changes may reset. A separate PostgreSQL database can be configured with DATABASE_URL as a Vercel server-only environment variable.

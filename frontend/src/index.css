@@ -7,3 +7,4 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(1.65rem,3.3vw,2.65rem);line-height:1.12;l
 @media(max-width:1050px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{grid-template-columns:210px minmax(0,1fr)}}@media(max-width:760px){.shell{display:block}.sidebar{position:fixed;left:0;top:0;height:100dvh;width:238px;transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}.mobile{display:inline-flex}.scrim{display:block;position:fixed;inset:0;z-index:9;background:#101d3388;border:0}.topbar{padding:0 15px}main{padding:17px}.two,.three{grid-template-columns:1fr}.hero-visual{right:-60px}.filters{align-items:stretch}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 
+.demo-notice{padding:8px 30px;background:var(--soft);color:var(--text);font-size:.82rem}
