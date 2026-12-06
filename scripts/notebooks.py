@@ -15,7 +15,7 @@ from ipykernel.kernelspec import install
 install(prefix=str(ROOT / '.venv'), kernel_name='fraudguard')
 
 notebooks = {
-'01_eda': [('md', 'PaySim exploratory analysis\n\nA seeded 10% Bernoulli working sample preserves time order and approximates the original class prevalence. All exploratory tables and plots below describe the working sample.'),
+'01_eda': [('md', 'PaySim exploratory analysis\n\nA seeded 20% Bernoulli working sample preserves time order and approximates the original class prevalence. All exploratory tables and plots below describe the working sample.'),
 ('code', """import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -76,7 +76,7 @@ import pandas as pd
 metrics=json.loads(Path('models/metrics.json').read_text())
 display(pd.DataFrame([{'algorithm':r['algorithm'],**trial} for r in metrics['comparison'] for trial in r['validation']['trials']]))
 display(pd.DataFrame([{'algorithm':r['algorithm'],**r['validation']['metrics']} for r in metrics['comparison']]))""")],
-'04_model_evaluation':[('md','Chronological holdout evaluation\n\nThe model and threshold were chosen using validation. The reported metrics use the later test interval.'),
+'04_model_evaluation':[('md','Chronological holdout evaluation\n\nThe deployed family is Random Forest. Its thresholds come from validation. The reported metrics use an independent later test interval.'),
 ('code',"""import pandas as pd
 from IPython.display import Image,display
 display(pd.read_csv('models/model_comparison.csv'))

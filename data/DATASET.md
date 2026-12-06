@@ -17,7 +17,7 @@ The unmodified CSV contains 6,362,620 transactions and 11 fields. There are 8,21
 | isFraud | Simulator-injected fraud label | Target |
 | isFlaggedFraud | Simulator rule flag | Excluded |
 
-The original 10% Bernoulli working sample retained 635,359 rows and 803 frauds. It supplies 442,894 training rows in hours 1–322 and 95,536 validation rows in hours 323–376. The current holdout covers elapsed hours 377–743 and contains 97,763 rows and 408 frauds. It uses different rows from the next 10% interval of the same seeded draws. Exact duplicates from the original working sample were excluded. The live demo deliberately includes extra high-risk examples from the evaluated holdout and medium-risk examples from validation to support demonstrations.
+The source CSV contains 6,362,620 synthetic records. A seeded, label-independent 20% working sample retained 1,272,311 rows. The model fits on 886,657 rows (hours 1–322) and tunes cutoffs on 190,962 rows (hours 323–376). The holdout has 292,611 previously unused rows from hours 377–743, selected with the 0.20–0.50 interval of the same seeded draws. The holdout excludes exact duplicates of working-sample rows. The public demo deliberately includes extra high and medium examples.
 
 ## Options compared
 

@@ -13,7 +13,8 @@ def test_engineering_uses_opening_information():
     np.testing.assert_allclose(derived.hour_cos, [1])
 
 def test_temporal_hours_do_not_overlap():
-    sample = pd.DataFrame({'step':range(1,101)})
+    sample = pd.DataFrame({'step':range(1,744)})
     train, validation, test = splits(sample)
-    assert train.step.max() < validation.step.min() <= validation.step.max() < test.step.min()
-
+    assert train.step.max() == 322
+    assert validation.step.min() == 323 and validation.step.max() == 376
+    assert test.step.min() == 377

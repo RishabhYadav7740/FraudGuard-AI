@@ -26,213 +26,213 @@
   },
   "background": [
     {
-      "step": 303,
+      "step": 225,
+      "type": "PAYMENT",
+      "amount": 41510.83,
+      "oldbalanceOrg": 15284.0,
+      "oldbalanceDest": 0.0
+    },
+    {
+      "step": 33,
+      "type": "PAYMENT",
+      "amount": 1075.46,
+      "oldbalanceOrg": 102338.0,
+      "oldbalanceDest": 0.0
+    },
+    {
+      "step": 299,
+      "type": "PAYMENT",
+      "amount": 5513.75,
+      "oldbalanceOrg": 0.0,
+      "oldbalanceDest": 0.0
+    },
+    {
+      "step": 201,
+      "type": "PAYMENT",
+      "amount": 4449.37,
+      "oldbalanceOrg": 348051.0,
+      "oldbalanceDest": 0.0
+    },
+    {
+      "step": 180,
       "type": "CASH_OUT",
-      "amount": 189936.94,
-      "oldbalanceOrg": 219023.0,
-      "oldbalanceDest": 1209686.44
-    },
-    {
-      "step": 19,
-      "type": "CASH_IN",
-      "amount": 253179.39,
-      "oldbalanceOrg": 3158011.05,
-      "oldbalanceDest": 449140.8
-    },
-    {
-      "step": 18,
-      "type": "TRANSFER",
-      "amount": 312314.17,
+      "amount": 117423.69,
       "oldbalanceOrg": 0.0,
-      "oldbalanceDest": 1300724.23
+      "oldbalanceDest": 931480.49
     },
     {
-      "step": 8,
-      "type": "PAYMENT",
-      "amount": 5761.55,
-      "oldbalanceOrg": 2475435.97,
-      "oldbalanceDest": 0.0
-    },
-    {
-      "step": 283,
+      "step": 258,
       "type": "CASH_OUT",
-      "amount": 117366.24,
-      "oldbalanceOrg": 55518.0,
-      "oldbalanceDest": 125278.21
+      "amount": 43605.88,
+      "oldbalanceOrg": 194.0,
+      "oldbalanceDest": 2157275.24
     },
     {
-      "step": 235,
-      "type": "CASH_IN",
-      "amount": 122722.45,
-      "oldbalanceOrg": 11217.0,
-      "oldbalanceDest": 3894043.52
-    },
-    {
-      "step": 306,
-      "type": "CASH_IN",
-      "amount": 198701.83,
-      "oldbalanceOrg": 11359.0,
-      "oldbalanceDest": 1645446.19
-    },
-    {
-      "step": 182,
+      "step": 42,
       "type": "PAYMENT",
-      "amount": 3860.6,
-      "oldbalanceOrg": 19683.0,
+      "amount": 3848.83,
+      "oldbalanceOrg": 371601.0,
       "oldbalanceDest": 0.0
     },
     {
-      "step": 309,
-      "type": "PAYMENT",
-      "amount": 2010.91,
-      "oldbalanceOrg": 73378.67,
+      "step": 178,
+      "type": "CASH_OUT",
+      "amount": 326376.83,
+      "oldbalanceOrg": 103743.0,
+      "oldbalanceDest": 6865325.78
+    },
+    {
+      "step": 164,
+      "type": "CASH_IN",
+      "amount": 230965.29,
+      "oldbalanceOrg": 19211.0,
       "oldbalanceDest": 0.0
     },
     {
-      "step": 10,
-      "type": "TRANSFER",
-      "amount": 779378.34,
-      "oldbalanceOrg": 0.0,
-      "oldbalanceDest": 834602.4
-    },
-    {
-      "step": 210,
+      "step": 190,
       "type": "PAYMENT",
-      "amount": 11920.9,
+      "amount": 10118.69,
       "oldbalanceOrg": 0.0,
       "oldbalanceDest": 0.0
     },
     {
-      "step": 134,
-      "type": "CASH_IN",
-      "amount": 186421.17,
-      "oldbalanceOrg": 7980545.47,
-      "oldbalanceDest": 1589557.17
-    },
-    {
-      "step": 130,
+      "step": 236,
       "type": "PAYMENT",
-      "amount": 6165.13,
-      "oldbalanceOrg": 246152.66,
+      "amount": 4067.19,
+      "oldbalanceOrg": 913.0,
       "oldbalanceDest": 0.0
     },
     {
       "step": 37,
-      "type": "CASH_OUT",
-      "amount": 280101.38,
+      "type": "DEBIT",
+      "amount": 4540.48,
       "oldbalanceOrg": 0.0,
-      "oldbalanceDest": 940313.14
+      "oldbalanceDest": 1068122.54
     },
     {
-      "step": 154,
-      "type": "CASH_IN",
-      "amount": 180577.28,
-      "oldbalanceOrg": 21993243.83,
-      "oldbalanceDest": 1185827.78
+      "step": 276,
+      "type": "CASH_OUT",
+      "amount": 28652.71,
+      "oldbalanceOrg": 0.0,
+      "oldbalanceDest": 44959.66
     },
     {
-      "step": 251,
+      "step": 139,
+      "type": "PAYMENT",
+      "amount": 9676.08,
+      "oldbalanceOrg": 13316.0,
+      "oldbalanceDest": 0.0
+    },
+    {
+      "step": 281,
       "type": "TRANSFER",
-      "amount": 414033.72,
+      "amount": 571983.75,
       "oldbalanceOrg": 0.0,
-      "oldbalanceDest": 666048.12
+      "oldbalanceDest": 1395162.84
     },
     {
-      "step": 259,
-      "type": "PAYMENT",
-      "amount": 6045.37,
-      "oldbalanceOrg": 0.0,
-      "oldbalanceDest": 0.0
-    },
-    {
-      "step": 179,
+      "step": 34,
       "type": "CASH_OUT",
-      "amount": 13920.83,
+      "amount": 50845.96,
       "oldbalanceOrg": 0.0,
-      "oldbalanceDest": 411800.53
+      "oldbalanceDest": 640156.46
     },
     {
-      "step": 227,
-      "type": "CASH_OUT",
-      "amount": 435645.41,
-      "oldbalanceOrg": 18989.68,
-      "oldbalanceDest": 1484351.66
-    },
-    {
-      "step": 183,
+      "step": 235,
       "type": "CASH_IN",
-      "amount": 91618.34,
-      "oldbalanceOrg": 4239210.22,
-      "oldbalanceDest": 642356.95
+      "amount": 187148.21,
+      "oldbalanceOrg": 5073211.48,
+      "oldbalanceDest": 3045529.71
     },
     {
-      "step": 18,
+      "step": 209,
       "type": "PAYMENT",
-      "amount": 15873.15,
-      "oldbalanceOrg": 545337.36,
+      "amount": 7514.09,
+      "oldbalanceOrg": 18362.0,
       "oldbalanceDest": 0.0
     },
     {
-      "step": 306,
-      "type": "CASH_IN",
-      "amount": 109957.3,
-      "oldbalanceOrg": 6695695.86,
-      "oldbalanceDest": 684305.37
-    },
-    {
-      "step": 202,
-      "type": "PAYMENT",
-      "amount": 11161.33,
-      "oldbalanceOrg": 0.0,
-      "oldbalanceDest": 0.0
-    },
-    {
-      "step": 131,
+      "step": 139,
       "type": "CASH_OUT",
-      "amount": 6030.49,
+      "amount": 168977.12,
+      "oldbalanceOrg": 10940.0,
+      "oldbalanceDest": 930082.68
+    },
+    {
+      "step": 42,
+      "type": "PAYMENT",
+      "amount": 17001.14,
+      "oldbalanceOrg": 10376.0,
+      "oldbalanceDest": 0.0
+    },
+    {
+      "step": 253,
+      "type": "CASH_OUT",
+      "amount": 130135.97,
       "oldbalanceOrg": 0.0,
-      "oldbalanceDest": 219185.2
+      "oldbalanceDest": 4935073.64
+    },
+    {
+      "step": 134,
+      "type": "CASH_IN",
+      "amount": 172005.83,
+      "oldbalanceOrg": 605490.53,
+      "oldbalanceDest": 1910383.79
+    },
+    {
+      "step": 162,
+      "type": "PAYMENT",
+      "amount": 10490.32,
+      "oldbalanceOrg": 33619.0,
+      "oldbalanceDest": 0.0
+    },
+    {
+      "step": 188,
+      "type": "PAYMENT",
+      "amount": 9649.61,
+      "oldbalanceOrg": 25981.0,
+      "oldbalanceDest": 0.0
     }
   ],
   "examples": [
     {
       "isFraud": 0,
-      "step": 548,
+      "step": 404,
       "type": "PAYMENT",
-      "amount": 2200.94,
+      "amount": 1629.7,
       "oldbalanceOrg": 0.0,
       "oldbalanceDest": 0.0
     },
     {
       "isFraud": 1,
-      "step": 387,
-      "type": "CASH_OUT",
-      "amount": 20920.39,
-      "oldbalanceOrg": 20920.39,
-      "oldbalanceDest": 359472.94
+      "step": 686,
+      "type": "TRANSFER",
+      "amount": 1411271.23,
+      "oldbalanceOrg": 1411271.23,
+      "oldbalanceDest": 0.0
     }
   ],
   "risk_examples": {
     "low": {
-      "step": 548,
+      "step": 404,
       "type": "PAYMENT",
-      "amount": 2200.94,
+      "amount": 1629.7,
       "oldbalanceOrg": 0.0,
       "oldbalanceDest": 0.0
     },
     "medium": {
-      "step": 357,
-      "type": "TRANSFER",
-      "amount": 136420.24,
-      "oldbalanceOrg": 201990.0,
-      "oldbalanceDest": 0.0
+      "step": 323,
+      "type": "CASH_OUT",
+      "amount": 538164.81,
+      "oldbalanceOrg": 534366.0,
+      "oldbalanceDest": 16485611.15
     },
     "high": {
-      "step": 387,
-      "type": "CASH_OUT",
-      "amount": 20920.39,
-      "oldbalanceOrg": 20920.39,
-      "oldbalanceDest": 359472.94
+      "step": 686,
+      "type": "TRANSFER",
+      "amount": 1411271.23,
+      "oldbalanceOrg": 1411271.23,
+      "oldbalanceDest": 0.0
     }
   }
 }

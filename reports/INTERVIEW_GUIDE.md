@@ -6,9 +6,9 @@ I built a full-stack transaction-risk application. I compared four classifiers o
 
 ## Two minutes
 
-The project starts with the PaySim synthetic mobile money benchmark. I selected it because its amounts, types and opening balances support an understandable scoring form. To fit the laptop I drew a reproducible, label-independent 10% sample and partitioned by complete hours. The pipeline removes closing balances, account identifiers and the simulator's existing flag, then derives amount-to-balance and cyclical time features. I compared logistic regression, one decision tree, random forest and XGBoost with both weighted and training-only undersampled candidates.
+The project starts with the PaySim synthetic mobile money benchmark. I selected it because its amounts, types and opening balances support an understandable scoring form. To fit the laptop I drew a reproducible, label-independent 20% working sample and partitioned by complete hours. The pipeline removes closing balances, account identifiers and the simulator's existing flag, then derives amount-to-balance and cyclical time features. I compared logistic regression, one decision tree, random forest and XGBoost with both weighted and training-only undersampled candidates.
 
-The weighted Random Forest and Decision Tree tied on validation recall, false alerts and average precision. The forest won the final tie-break because its 55 trees gave 641 distinct validation scores at hundredth-point resolution, versus four for the single tree. On a fresh evaluation set, the forest flagged 406 of 408 labeled frauds, with zero false alerts. The two missed by the alert threshold landed in the medium review band. I would treat that as a benchmark result because simulator patterns make the classes unusually separable. FastAPI validates each transaction and uses the same pipeline shipped by training. A single database commit writes the transaction, prediction and any alert. React displays stored operational data and SHAP contributions that show which features raised or lowered a score.
+I kept the deployed Random Forest family so I could evaluate the effect of refitting it on a larger sample. The Random Forest flagged 1,202 of 1,211 labeled frauds and 0 legitimate transactions on the holdout. Accuracy was 99.9969242441% (292,602/292,611), precision was 100% (1,202/1,202), recall was 99.2568125516% (1,202/1,211), and F1 was 99.6270203067% (2,404/2,413). The full-balance rule caught 1,175 and raised 0 false alerts on the same holdout. PaySim's simulated attack patterns make this a strong baseline. Real payment performance remains unevaluated. FastAPI validates each transaction and uses the same pipeline shipped by training. A single database commit writes the transaction, prediction and any alert. React displays stored operational data and SHAP contributions that show which features raised or lowered a score.
 
 ## Technical discussion
 
@@ -18,10 +18,10 @@ Training fits the feature function, imputation, one-hot encoding, scaling and es
 
 1. **Why PaySim?** The opening balances, amount and type fit a usable transaction form and the elapsed hour supports chronological evaluation.
 2. **Why call the data synthetic?** PaySim generates records from aggregated operational patterns and injects labeled behaviors.
-3. **How large is the input?** The source has 6,362,620 rows and the working sample retained 635,359.
-4. **How did you sample?** Independent 10% Bernoulli draws from a fixed generator seed while streaming chunks in source order.
+3. **How large is the input?** 6,362,620 source rows, with 886,657 used for fitting, 190,962 for validation and 292,611 for final evaluation.
+4. **How did you sample?** A fixed generator assigns a draw to every source row in CSV order. The 0.00–0.20 interval supplies the working sample. Later test rows use the separate 0.20–0.50 interval.
 5. **Why a time split?** Later simulator hours provide a closer approximation of scoring future examples.
-6. **What were the exact partitions?** Training hours 1–322, validation 323–376 and fresh holdout 377–743. Those holdout rows use a different interval of the same seeded row draws, with duplicates from the original sample removed.
+6. **What were the exact partitions?** Training hours 1–322, validation 323–376 and holdout 377–743. The holdout takes previously unused source rows, after removing any exact working-sample duplicates.
 7. **What is leakage?** It occurs when an input or procedure exposes information unavailable at intended inference.
 8. **Which features were excluded?** Current labels, the simulator flag, account IDs and after-transaction balances.
 9. **Which inputs are supplied?** Elapsed simulation hour, transaction type, amount and the two opening balances.
@@ -37,7 +37,7 @@ Training fits the feature function, imputation, one-hot encoding, scaling and es
 19. **Can the trials isolate resampling effects?** Hyperparameters also changed, so the trials compare configurations as a whole.
 20. **How was the cutoff set?** For the high band, maximize validation recall with at most 1% false positives and prefer fewer false alerts on ties. For the medium band, choose a lower cutoff that limits the combined review queue to at most 2% of validation legitimate transactions.
 21. **Why average precision?** It emphasizes precision and recall under class imbalance and summarizes ranking.
-22. **What was the holdout result?** 406 high alerts for known frauds, 2 known frauds in medium, zero false high alerts and 97,355 legitimate transactions below the high cutoff.
+22. **What was the holdout result?** 1,202 true alerts, 0 false alerts, 9 missed frauds and 291,400 legitimate transactions below the high cutoff.
 23. **How would you validate in production?** Use multi-period confirmed labels, realistic operational costs, calibration checks and ongoing drift monitoring.
 24. **Why call the output a score?** Training weights and a benchmark with varying base rates make probability interpretation inappropriate without calibration.
 25. **What does SHAP show?** A baseline-dependent contribution. TreeSHAP explains the forest score by showing how transformed features added or subtracted score points relative to a training-data background.
@@ -52,8 +52,8 @@ Training fits the feature function, imputation, one-hot encoding, scaling and es
 34. **How was the API checked?** Pytest exercises validation, scoring, persistence across restart, alerts and all main routes using a real model and temporary database.
 
 35. **Why did the old score mostly show 0 or 100?** Each leaf in a single tree gives the same weighted class fraction to all rows it contains. The forest averages 55 trees, providing finer rank differences while retaining strong validation performance.
-36. **What should I demonstrate first?** Open Single prediction and score each built-in PaySim example. The tested outputs are about 0 for low, 11.68 for medium, and 95.29 for high. Show the two displayed cutoffs and the SHAP explanation for one result.
-37. **What happens to medium cases?** They remain visible for optional manual review without generating a high-priority alert. On the fresh holdout, medium contained 2 labeled frauds and 2,151 legitimate rows. Following up on the medium queue would therefore raise recall while increasing workload.
+36. **What should I demonstrate first?** Score the built-in low, medium and high PaySim examples. Their scores are 0 for low, 12.61 for medium, 99.96 for high. Then show the alert and its SHAP explanation.
+37. **What happens to medium cases?** They enter optional review. On this holdout, that band contained 9 labeled frauds and 6,337 legitimate rows.
 38. **What does 95/100 mean?** It is the weighted forest's averaged class score multiplied by 100. Calibration on representative real payments would be required for a probability interpretation.
 39. **Why use a fresh holdout?** The team had already seen the original test results. The revised policy used validation only, and the final report measures ranking and alerts on previously unused later-hour rows.
 40. **Why keep outliers?** Large amounts can carry fraud signal. EDA used the IQR rule and a log-scale plot to inspect them. Training retained those transactions and included amount relative to balance for context.
@@ -61,5 +61,5 @@ Training fits the feature function, imputation, one-hot encoding, scaling and es
 ## Resume bullets
 
 - Built a FastAPI and React transaction-risk application with single and CSV scoring, SHAP explanations, SQLAlchemy persistence and an eight-page analyst workspace.
-- Compared four classifiers across 635,359 sampled PaySim transactions using expanding-window tuning and chronological validation. The selected Random Forest detected 406 of 408 benchmark frauds with zero false alerts on the fresh chronological holdout.
+- Compared four classifiers on a fresh 292,611-transaction PaySim holdout. The deployed Random Forest detected 1,202 of 1,211 labeled frauds (99.2568125516% recall) at 100% precision.
 - Implemented validation, atomic prediction and alert persistence, investigation status updates and replay of held-out transactions through the scoring API.

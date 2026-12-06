@@ -1,22 +1,22 @@
 {
-  "threshold": 0.748263984892006,
-  "medium_starts": 0.06453748683184321,
-  "high_starts": 0.748263984892006,
+  "threshold": 0.7742057812538147,
+  "medium_starts": 0.06569272611631878,
+  "high_starts": 0.7742057812538147,
   "validation_fpr_limit": 0.01,
   "validation_review_budget": 0.02,
   "validation_bands": {
-    "low": 93575,
-    "medium": 1909,
-    "high": 52
+    "low": 187036,
+    "medium": 3816,
+    "high": 110
   },
   "holdout_bands": {
-    "low": 95204,
-    "medium": 2153,
-    "high": 406
+    "low": 285063,
+    "medium": 6346,
+    "high": 1202
   },
   "holdout_fraud_by_band": {
     "low": 0,
-    "medium": 2,
-    "high": 406
+    "medium": 9,
+    "high": 1202
   }
 }

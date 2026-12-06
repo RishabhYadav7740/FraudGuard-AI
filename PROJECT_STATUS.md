@@ -10,7 +10,7 @@ Project root is D:\FraudGuard-AI. The Windows Desktop redirects through OneDrive
 | 4. EDA | Executed 01_eda.ipynb and generated the working sample's distribution and correlation plots. |
 | 5. Preprocessing | Added shared pre-transaction features and whole-hour partitions, with imbalance handling inside training windows. |
 | 6. Training | Ran python -m ml.train. Compared two configurations per algorithm for logistic regression, decision tree, random forest and XGBoost. |
-| 7. Evaluation | Selected the weighted Random Forest using validation performance and score granularity. It identified 406 of 408 fraud labels on 97,763 fresh later-hour rows, with zero false positives. The remaining two frauds entered the medium review band. |
+| 7. Evaluation | Refitted the Random Forest on 886,657 rows and evaluated on 292,611 fresh later-hour rows. The Random Forest flagged 1,202 of 1,211 labeled frauds and 0 legitimate transactions on the holdout. Accuracy was 99.9969242441% (292,602/292,611), precision was 100% (1,202/1,202), recall was 99.2568125516% (1,202/1,211), and F1 was 99.6270203067% (2,404/2,413). |
 | 8. Artifacts | Generated Joblib, threshold, metrics, feature contract, model comparison and evaluation report. Independently reloaded the pipeline and compared scores. |
 | 9. Explainability | Implemented global and per-transaction SHAP attributions. Executed 05_explainable_ai.ipynb. |
 | 10. API | FastAPI routes and Swagger implemented. |

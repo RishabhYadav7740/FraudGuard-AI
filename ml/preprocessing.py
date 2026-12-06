@@ -10,6 +10,12 @@ from .feature_engineering import FIELDS, engineer
 ROOT = Path(__file__).resolve().parents[1]
 SEED = 42
 TARGET = 'isFraud'
+
+# Use fixed hour boundaries across releases so increased coverage is comparable.
+VALIDATION_START_HOUR = 323
+HOLDOUT_START_HOUR = 377
+WORKING_SAMPLE_FRACTION = .20
+HOLDOUT_DRAW_END = .50
 NUMERIC = engineer(pd.DataFrame({field: [1] for field in FIELDS})).columns.drop('type').tolist()
 
 def make_pipeline(estimator):
@@ -27,24 +33,24 @@ def sample_data():
     for chunk in pd.read_csv(ROOT / 'data/raw/fraud.csv', chunksize=200_000):
         total += len(chunk)
         fraud += int(chunk[TARGET].sum())
-        batches.append(chunk.loc[rng.random(len(chunk)) < .10])
+        batches.append(chunk.loc[rng.random(len(chunk)) < WORKING_SAMPLE_FRACTION])
     sample = pd.concat(batches, ignore_index=True).drop_duplicates().sort_values('step', kind='stable')
     sample.to_csv(ROOT / 'data/processed/sample.csv', index=False)
-    return sample, {'raw_rows': total, 'raw_fraud': fraud, 'rows': len(sample), 'fraud': int(sample[TARGET].sum())}
+    return sample, {'raw_rows': total, 'raw_fraud': fraud, 'rows': len(sample),
+                    'fraud': int(sample[TARGET].sum()), 'working_sample_fraction': WORKING_SAMPLE_FRACTION}
 
 def splits(sample):
-    quantiles = sample.step.quantile([.70, .85], interpolation='nearest').astype(int)
-    first, second = quantiles.tolist()
-    return (sample[sample.step < first], sample[sample.step.between(first, second-1)],
-            sample[sample.step >= second])
+    return (sample[sample.step < VALIDATION_START_HOUR],
+            sample[sample.step.between(VALIDATION_START_HOUR, HOLDOUT_START_HOUR - 1)],
+            sample[sample.step >= HOLDOUT_START_HOUR])
 
 
 
 def fresh_holdout(first_hour):
-    """Use the next decile of the original row draws in the held-out period."""
+    """Use a previously unused 30% of source draws in the later time window."""
     rng = np.random.default_rng(SEED)
     batches = []
     for chunk in pd.read_csv(ROOT / 'data/raw/fraud.csv', chunksize=200_000):
         draws = rng.random(len(chunk))
-        batches.append(chunk.loc[(draws >= .10) & (draws < .20) & (chunk.step >= first_hour)])
+        batches.append(chunk.loc[(draws >= WORKING_SAMPLE_FRACTION) & (draws < HOLDOUT_DRAW_END) & (chunk.step >= first_hour)])
     return pd.concat(batches, ignore_index=True).drop_duplicates().sort_values('step', kind='stable')

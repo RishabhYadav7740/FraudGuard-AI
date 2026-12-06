@@ -16,17 +16,19 @@ The laptop's Windows application control blocks Vite's native Rollup module. Sta
 
 ## Workflow and results
 
-PaySim supplies 6,362,620 labeled synthetic transactions. Training uses a deterministic 10% sample with 635,359 rows and 803 label-positive cases. Full elapsed hours define chronological partitions. Opening balances, transaction amount and type, and cyclical time are available at scoring. Account IDs, closing balances and the simulator’s built-in alert are dropped.
+The source CSV contains 6,362,620 synthetic records. A seeded, label-independent 20% working sample retained 1,272,311 rows. The model fits on 886,657 rows (hours 1–322) and tunes cutoffs on 190,962 rows (hours 323–376). The holdout has 292,611 previously unused rows from hours 377–743, selected with the 0.20–0.50 interval of the same seeded draws.
 
-Logistic regression, a decision tree, random forest and XGBoost were compared using expanding-window folds, class weighting or training-only undersampling. The weighted Random Forest and Decision Tree tied on validation recall, false alarms and average precision. The forest won the final tie-break with 641 distinct validation scores at hundredth-point resolution, compared with four for the single tree.
+Opening balances, amount, transaction type and cyclical time are available at scoring. The pipeline drops account IDs, closing balances and the simulator’s built-in flag.
 
-On 97,763 previously unused later-hour rows, the forest flagged **406 of 408** labeled fraud cases and **zero** legitimate cases. Holdout alert recall was **99.51%**, precision was **100%**, and F1 was **99.75%**. The two remaining frauds fell in the medium review band. PaySim is synthetic, and real payment performance remains unevaluated.
+The larger-data release refits the previously deployed Random Forest. Logistic regression, a decision tree and XGBoost were refit and evaluated on the same test set. Training folds compare class weighting and undersampling. The validation interval fixes both cutoffs before the test.
+
+The Random Forest flagged 1,202 of 1,211 labeled frauds and 0 legitimate transactions on the holdout. Accuracy was 99.9969242441% (292,602/292,611), precision was 100% (1,202/1,202), recall was 99.2568125516% (1,202/1,211), and F1 was 99.6270203067% (2,404/2,413). The full-balance rule caught 1,175 and raised 0 false alerts on the same holdout. PaySim's simulated attack patterns make this a strong baseline. Real payment performance remains unevaluated.
 
 | Score on the 0–100 scale | Action |
 | --- | --- |
-| Below approximately 6.454 | Low risk. Routine monitoring. |
-| Approximately 6.454 up to 74.826 | Medium risk. Optional manual review. |
-| At least approximately 74.826 | High risk. The system creates an alert. |
+| Below approximately 6.5692726 | Low risk. Routine monitoring. |
+| Approximately 6.5692726 up to 77.420578 | Medium risk. Optional manual review. |
+| At least approximately 77.420578 | High risk. The system creates an alert. |
 
 The unrounded cutoffs drive decisions. Scores are uncalibrated ranking signals. The single prediction page includes labeled PaySim examples for all three risk bands, and the published demo starts with examples from each band.
 
@@ -71,9 +73,9 @@ The system lacks real-world model validation, authentication and authorization f
 
 ## Final verification
 
-Five notebooks executed. Five local Pytest tests passed. The live Postman collection ran 14 requests with 28 passing assertions. Native Playwright verified eight pages, single and CSV scoring, downloads, transaction filtering, alert updates, simulation stop, mobile navigation and browser console output.
+For the expanded benchmark release, all five notebooks executed and eight local Pytest tests passed. In the initial release, the live Postman collection ran 14 requests with 28 passing assertions and native Playwright covered all eight pages.
 
-[Desktop analytics](reports/screenshots/dashboard.png) · [Mobile analytics](reports/screenshots/dashboard-mobile.png) · [Prediction and explanation](reports/screenshots/predict.png) · [Model evaluation](reports/screenshots/model.png)
+Original demo screenshots · [Desktop analytics](reports/screenshots/dashboard.png) · [Mobile analytics](reports/screenshots/dashboard-mobile.png) · [Prediction and explanation](reports/screenshots/predict.png) · [Model evaluation](reports/screenshots/model.png)
 
 ## Vercel demo
 

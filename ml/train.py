@@ -16,7 +16,8 @@ from xgboost import XGBClassifier
 from .evaluate import band_counts, choose_review_threshold, choose_threshold, curves, summarize
 from .explain import Explanation
 from .feature_engineering import FIELDS, LABELS, TYPES
-from .preprocessing import ROOT, SEED, TARGET, fresh_holdout, make_pipeline, sample_data, splits
+from .preprocessing import (HOLDOUT_DRAW_END, HOLDOUT_START_HOUR, ROOT, SEED, TARGET,
+                            WORKING_SAMPLE_FRACTION, fresh_holdout, make_pipeline, sample_data, splits)
 
 def save_json(name, content):
     (ROOT / 'models' / name).write_text(json.dumps(content, indent=2, allow_nan=False), encoding='utf-8')
@@ -62,12 +63,14 @@ def fit(name, estimators, train, valid):
 
 def main():
     sample, dataset = sample_data()
-    train, valid, previous_test = splits(sample)
-    test = fresh_holdout(int(previous_test.step.min()))
+    train, valid, _ = splits(sample)
+    test = fresh_holdout(HOLDOUT_START_HOUR)
     # Full-row duplicates cannot be carried from the earlier sampled data.
     test = test.merge(sample.drop_duplicates(), how='left', indicator=True)
     test = test.loc[test.pop('_merge').eq('left_only')].copy()
-    dataset['evaluation_protocol'] = 'Fresh holdout from a disjoint row sample in hours after validation.'
+    dataset['evaluation_protocol'] = 'Fresh later-hour rows, disjoint from source draws used by previous releases.'
+    dataset['holdout_draw_interval'] = [WORKING_SAMPLE_FRACTION, HOLDOUT_DRAW_END]
+    dataset['evaluated_rows'] = len(train) + len(valid) + len(test)
     ratio = float((train[TARGET] == 0).sum() / train[TARGET].sum())
     models = {
         'Logistic Regression': [('weighted', lambda: LogisticRegression(C=.3, class_weight='balanced')),
@@ -80,13 +83,8 @@ def main():
                     ('undersampled', lambda: XGBClassifier(n_estimators=180, max_depth=6, learning_rate=.1, n_jobs=2, random_state=SEED))],
     }
     fitted = {name: fit(name, choices, train, valid) for name, choices in models.items()}
-    def validation_rank(name):
-        result = fitted[name][2]
-        metrics = result['metrics']
-        return (metrics['recall'], -metrics['false_positive_rate'], metrics['average_precision'],
-                result['distinct_scores'])
-
-    selected = max(fitted, key=validation_rank)
+    # This release measures the effect of more data on the existing deployed family.
+    selected = 'Random Forest'
     comparison = []
     all_curves = {}
     for name, (model, threshold, validation) in fitted.items():
@@ -98,6 +96,12 @@ def main():
         all_curves[name] = curves(test[TARGET], scores)
     model, threshold, _ = fitted[selected]
     entry = next(row for row in comparison if row['algorithm'] == selected)
+    full_balance = np.isclose(test.amount, test.oldbalanceOrg, rtol=0, atol=.011) & (test.amount > 0)
+    rule = full_balance & test.type.isin(['TRANSFER', 'CASH_OUT'])
+    baselines = [
+        {'name': 'Always predict legitimate', 'test': summarize(test[TARGET], np.zeros(len(test)), .5)},
+        {'name': 'Full-balance transfer or cash-out', 'test': summarize(test[TARGET], rule.to_numpy(), .5)},
+    ]
     background = train[FIELDS].sample(24, random_state=SEED)
     explanation = Explanation(model, background)
     importance = explanation.global_importance(test[FIELDS].sample(32, random_state=SEED))
@@ -135,7 +139,7 @@ def main():
     save_json('threshold.json', {'threshold': threshold, **policy})
     save_json('metrics.json', {'algorithm': selected, 'version': version, 'trained_at': trained.isoformat(),
                               'threshold': threshold, 'risk_policy': policy, 'dataset': dataset, 'test': entry['test'],
-                              'comparison': comparison, 'curves': all_curves, 'importance': importance})
+                              'comparison': comparison, 'baselines': baselines, 'curves': all_curves, 'importance': importance})
     joblib.dump(model, ROOT / 'models/fraud_pipeline.pkl', compress=3)
     checked = joblib.load(ROOT / 'models/fraud_pipeline.pkl')
     np.testing.assert_allclose(checked.predict_proba(test[FIELDS].head()), model.predict_proba(test[FIELDS].head()))
@@ -167,15 +171,18 @@ def main():
 
 Selected {selected}. Model version {version}. Medium starts at {100 * medium:.6g} and high starts at {100 * threshold:.6g} on the 0–100 scale.
 
-The chronological validation set selected the model and cutoffs. Candidates rank by validation recall, fewer false positives, average precision, and then the number of distinct scores to two decimal places on the 0–100 scale. An intervention budget allows up to 1% of validation legitimate transactions to trigger alerts. The medium cutoff extends the combined review queue to at most 2% of validation legitimate transactions, subject to score ties. Only the high band opens an alert. The score is an uncalibrated model output.
+This release keeps the Random Forest family from the prior deployment and refits it on the enlarged sample. Forward validation selects its imbalance strategy, and a later validation window sets the cutoffs. The other three candidate families are reported on the same holdout. An intervention budget allows up to 1% of validation legitimate transactions to trigger alerts. The medium cutoff extends the combined review queue to at most 2% of validation legitimate transactions, subject to score ties. Only the high band opens an alert. The score is an uncalibrated model output.
 
 Validation risk-band counts: {policy['validation_bands']}. Fresh holdout risk-band counts: {policy['holdout_bands']}. Labeled frauds in those holdout bands: {policy['holdout_fraud_by_band']}.
 
-The fresh holdout contains {len(test):,} records and {int(test[TARGET].sum()):,} labeled frauds. These later-hour rows come from a different decile of the original seeded row draws, and exact duplicates from the original sampled data were excluded.
+The fresh holdout contains {len(test):,} records and {int(test[TARGET].sum()):,} labeled frauds. The split uses seeded draws in [0.20, 0.50) for elapsed hours 377 onward. Earlier releases used only draws below 0.20. Exact duplicates from the working sample were excluded.
 
 {pd.DataFrame(columns).to_csv(index=False, lineterminator='\n')}
 
 Selected test confusion matrix (rows actual, columns predicted): {entry['test']['confusion']}.
+Always-legitimate baseline: {baselines[0]['test']['confusion']}.
+Full-balance transfer or cash-out baseline: {baselines[1]['test']['confusion']}.
+The rule treats amounts within 0.011 PaySim units of the positive sender balance as a full-balance transaction. The rule is evaluated on the same holdout as the forest.
 False negatives represent benchmark fraud cases the model missed. False positives represent legitimate transactions that would need review.
 
 Each model received two candidate configurations evaluated in two expanding-window folds. The trials combine imbalance strategy and hyperparameter changes, so their differences cannot isolate the effect of weighting.
