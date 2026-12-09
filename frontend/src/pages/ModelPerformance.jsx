@@ -54,7 +54,7 @@ export default function ModelPerformance() {
 
     <section aria-label="Holdout metrics">
       <div className="page-title spread">
-        <div><h2>Holdout metrics</h2><p>Percentages are shown to up to two decimal places. Counts give the exact ratios for alert metrics.</p></div>
+        <h2>Holdout metrics</h2>
         <a className="button" href={api.defaults.baseURL + '/model/metrics'}>View raw metrics</a>
       </div>
       <div className="grid four">{evaluationCards(data.test).map(([title,value,detail]) =>

@@ -12,6 +12,5 @@ export default function Sidebar({open, close}) {
     <NavLink to="/" className="brand" onClick={close}><span><ShieldCheck size={24}/></span><div>FraudGuard <b>AI</b><small>Transaction risk workspace</small></div></NavLink>
     <nav aria-label="Main navigation">{sections.map(([path, title, Icon]) =>
       <NavLink end key={path} to={path} onClick={close}><Icon size={18}/>{title}</NavLink>)}</nav>
-    <footer><span className="online"/> Local workspace</footer>
   </aside>
 }

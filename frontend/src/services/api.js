@@ -23,9 +23,9 @@ export function useData(path, params = {}) {
   const [revision, setRevision] = useState(0)
   useEffect(() => {
     const controller = new AbortController()
-    setState(previous => ({data: previous.data, updated: previous.updated, loading: true}))
+    setState(previous => ({data: previous.data, loading: true}))
     api.get(path, {params: JSON.parse(serialized), signal: controller.signal})
-      .then(({data}) => setState({data, updated: new Date(), loading: false}))
+      .then(({data}) => setState({data, loading: false}))
       .catch(error => {
         if (!controller.signal.aborted) setState({loading: false, error: errorText(error)})
       })
