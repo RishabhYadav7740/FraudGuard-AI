@@ -1,5 +1,5 @@
 import React from 'react'
-import {api,number,riskPoints,useData} from '../services/api'
+import {api,number,useData} from '../services/api'
 import StatCard from '../components/StatCard'
 import RiskBands from '../components/RiskBands'
 import ConfusionMatrix from '../components/ConfusionMatrix'
@@ -7,13 +7,14 @@ import FraudChart from '../components/FraudChart'
 import LoadingSpinner from '../components/LoadingSpinner'
 import ErrorMessage from '../components/ErrorMessage'
 
-const decimalPercent = new Intl.NumberFormat('en', {style:'percent', maximumFractionDigits:10})
+const decimalPercent = new Intl.NumberFormat('en', {style:'percent', maximumFractionDigits:2})
+const modelPoints = value => number(value * 100)
 const splitNames = {train:'Training', validation:'Validation', test:'Holdout'}
 
 function detailedPercent(value) {
   const formatted = decimalPercent.format(value)
-  if (formatted === '100%' && value < 1) return '>99.9999999999%'
-  if (formatted === '0%' && value > 0) return '<0.0000000001%'
+  if (formatted === '100%' && value < 1) return '>99.99%'
+  if (formatted === '0%' && value > 0) return '<0.01%'
   return formatted
 }
 
@@ -39,14 +40,13 @@ export default function ModelPerformance() {
   return <><div className="page-title"><h1>Model performance</h1><p>Test results on later transactions from the PaySim simulator.</p></div>
   <ErrorMessage message={error}/>{loading && <LoadingSpinner/>}
   {data && <>
-    <section className="panel spread"><div><h2>{data.algorithm}</h2><p>Version {data.version}</p></div><strong>Alert cutoff {riskPoints(data.threshold)} / 100</strong></section>
+    <section className="panel spread"><div><h2>{data.algorithm}</h2><p>Version {data.version}</p></div><strong>Alert cutoff {modelPoints(data.threshold)} / 100</strong></section>
 
     <section className="panel"><h2>Data used in this evaluation</h2>
       <p>PaySim contains {number(data.dataset.raw_rows)} synthetic mobile money transactions.</p>
-      <div className="table-scroll"><table><thead><tr><th>Split</th><th>Transactions</th><th>Labeled frauds</th><th>Simulation hours</th></tr></thead>
+      <div className="table-scroll"><table><thead><tr><th>Split</th><th>Transactions</th><th>Labeled frauds</th></tr></thead>
         <tbody>{data.dataset.splits.map(split => <tr key={split.partition}>
           <th scope="row">{splitNames[split.partition]}</th><td>{number(split.rows)}</td><td>{number(split.fraud)}</td>
-          <td>{split.first_hour}–{split.last_hour}</td>
         </tr>)}</tbody>
       </table></div>
       <p>The model learns from training data. Validation sets the cutoffs, and later holdout rows measure performance.</p>
@@ -54,7 +54,7 @@ export default function ModelPerformance() {
 
     <section aria-label="Holdout metrics">
       <div className="page-title spread">
-        <div><h2>Holdout metrics</h2><p>Percentages are shown to up to 10 decimal places. Counts give the exact ratios for alert metrics.</p></div>
+        <div><h2>Holdout metrics</h2><p>Percentages are shown to up to two decimal places. Counts give the exact ratios for alert metrics.</p></div>
         <a className="button" href={api.defaults.baseURL + '/model/metrics'}>View raw metrics</a>
       </div>
       <div className="grid four">{evaluationCards(data.test).map(([title,value,detail]) =>
@@ -63,7 +63,7 @@ export default function ModelPerformance() {
 
     {data.risk_policy && <section className="panel">
       <h2>When the system raises an alert</h2>
-      <RiskBands policy={data.risk_policy}/>
+      <RiskBands policy={data.risk_policy} format={modelPoints}/>
       <p>High risk creates an alert. Medium risk goes to optional manual review.</p>
       <p>{number(data.risk_policy.holdout_bands.low)} low · {number(data.risk_policy.holdout_bands.medium)} medium · {number(data.risk_policy.holdout_bands.high)} high on the holdout.</p>
     </section>}
@@ -98,6 +98,6 @@ export default function ModelPerformance() {
     <article className="panel"><h2>Global SHAP importance</h2><p>Average absolute effect on the score across 32 sampled holdout transactions.</p>
       <ul className="contributions">{data.importance.map(row=><li key={row.feature}><span>{row.feature}</span><b>{number(row.importance*100)} points</b></li>)}</ul>
     </article>
-    <article className="panel"><h2>What these results measure</h2><p>PaySim simulates account takeover and cash-out patterns. The results show how the model performs on those synthetic records. Performance on real payments remains unevaluated.</p></article>
+    <article className="panel"><h2>What these results measure</h2><p>PaySim simulates account takeover and cash-out patterns. The full-balance rule below the charts shows how well a simple check can pick up those patterns. The results are for synthetic transactions. Performance on real payments remains unevaluated.</p></article>
   </>}</>
 }
