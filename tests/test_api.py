@@ -45,23 +45,23 @@ def test_public_demo_seeds_history_once(tmp_path):
     with TestClient(app) as client:
         analytics = client.get('/api/analytics').json()
         assert all(row['amount'] > 0 for row in app.state.simulation)
-        assert analytics['total'] == 18
-        assert analytics['risks'] == {'low': 10, 'medium': 4, 'high': 4}
-        assert analytics['flagged'] == analytics['pending'] == 4
+        assert analytics['total'] == 120
+        assert analytics['risks'] == {'low': 102, 'medium': 12, 'high': 6}
+        assert analytics['flagged'] == analytics['pending'] == 6
         assert len(analytics['daily']) >= 5
 
         history = client.get('/api/transactions', params={'source': 'simulation'}).json()
-        assert history['total'] == 18
+        assert history['total'] == 120
         assert all(row['source'] == 'simulation' and row['explanation'] for row in history['rows'])
         assert client.get('/api/transactions', params={'source': 'manual'}).json()['total'] == 0
 
         simulation = client.post('/api/simulate')
         assert simulation.status_code == 201
         assert simulation.json()['source'] == 'simulation'
-        assert client.get('/api/analytics').json()['total'] == 19
+        assert client.get('/api/analytics').json()['total'] == 121
 
     with TestClient(app) as client:
-        assert client.get('/api/analytics').json()['total'] == 19
+        assert client.get('/api/analytics').json()['total'] == 121
 
 
 def test_public_examples_exercise_distinct_review_actions(tmp_path):
